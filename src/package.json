@@ -1,0 +1,1 @@
+{"name":"gamein-unified-lab","version":"1.0.0","type":"module","private":true,"scripts":{"test":"node --test integrated.test.js presentation.test.js","start":"python3 -m http.server 4173"},"engines":{"node":">=20"}}
