@@ -1,0 +1,32 @@
+name: Verify and publish modular source
+on:
+  push:
+    paths: ['SOURCE.json', 'restore-source.py', '.github/workflows/materialize.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out project
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Restore verified source tree
+        run: python3 restore-source.py --dest src
+      - name: Verify cross-role tests
+        run: npm --prefix src test
+      - name: Verify reproducible single-file build
+        run: |
+          python3 src/build_demo.py
+          node --check src/demo-bundle.tmp.js
+          cmp src/Gamein-Demo.html index.html
+      - name: Commit modular sources
+        run: |
+          rm -f src/demo-bundle.tmp.js src/Gamein-Demo.html
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add src
+          if ! git diff --cached --quiet; then
+            git commit -m 'Publish verified modular application, tests and unified specification'
+            git push
+          fi
