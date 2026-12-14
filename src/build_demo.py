@@ -23,7 +23,7 @@ for name in order:
 out.append('})();')
 js='\n'.join(out);(root/'demo-bundle.tmp.js').write_text(js)
 font='data:font/woff2;base64,'+base64.b64encode((root/'vazirmatn.woff2').read_bytes()).decode()
-css='\n'.join((root/f).read_text() for f in ['style.css','retail.css','unified.css']);css=re.sub(r'@import url\([^;]+;', '',css);css=css.replace("url('./vazirmatn.woff2')",'url('+font+')')
+css='\n'.join((root/f).read_text() for f in ['style.css','retail.css','unified.css']);css=re.sub(r'@import\s+url\([^)]*\)\s*;', '',css);css=css.replace("url('./vazirmatn.woff2')",'url('+font+')')
 html=(root/'index.html').read_text();html=re.sub(r'<link rel="stylesheet"[^>]+>','',html);html=html.replace('</head>','<style>'+css+'</style></head>');html=html.replace('<script type="module" src="./unified-app.js"></script>','<script>'+js.replace('</script','<\\/script')+'</script>');html=re.sub(r'<link rel="icon"[^>]+>','',html)
 (root/'Gamein-Demo.html').write_text(html)
 print('Built',len(html.encode()),'bytes from',len(order),'modules')
